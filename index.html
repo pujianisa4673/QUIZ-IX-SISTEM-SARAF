@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif IPA Kelas IX: Sistem Saraf dan Indra</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        .blank-input {
+            border-bottom: 2px solid #94a3b8;
+            background-color: #f1f5f9;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-weight: 600;
+        }
+        .blank-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.1);
+        }
+        .blank-input.correct {
+            border-color: #16a34a !important;
+            background-color: #dcfce7 !important;
+            color: #15803d !important;
+        }
+        .blank-input.incorrect {
+            border-color: #dc2626 !important;
+            background-color: #fee2e2 !important;
+            color: #b91c1c !important;
+        }
+        .tab-btn.active {
+            border-bottom: 3px solid #2563eb;
+            color: #2563eb;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-indigo-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-indigo-700 rounded-xl">
+                    <i class="fa-solid fa-brain text-2xl text-yellow-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold leading-tight">Kuis IPA Kelas IX SMP</h1>
+                    <p class="text-xs text-indigo-200">Materi: Sel Saraf, Jalur Impuls 5 Indra, & Gerak Sadar/Refleks</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="checkAllAnswers()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-4 py-2 rounded-lg shadow transition flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-check-double"></i> Cek Semua Jawaban
+                </button>
+                <button onclick="resetForm()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-3 py-2 rounded-lg transition text-sm" title="Reset Kuis">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 py-6 flex-grow w-full">
+
+        <!-- Score Board Banner -->
+        <div id="scoreBanner" class="hidden mb-6 p-4 rounded-2xl bg-white shadow-md border border-slate-200 transition-all">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div id="scoreBadge" class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-extrabold text-white bg-indigo-600 shadow">
+                        0
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800" id="scoreTitle">Hasil Evaluasi Kuis</h2>
+                        <p class="text-sm text-slate-600" id="scoreDesc">Silakan periksa jawaban yang diberi tanda hijau (benar) dan merah (salah).</p>
+                    </div>
+                </div>
+                <button onclick="toggleAnswerKey()" class="text-sm bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-semibold px-4 py-2 rounded-lg transition">
+                    <i class="fa-solid fa-key mr-1"></i> <span id="keyBtnText">Tampilkan Kunci Jawaban</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex overflow-x-auto border-b border-slate-200 mb-6 bg-white rounded-t-xl px-2 shadow-sm">
+            <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn active px-5 py-3 text-sm font-medium whitespace-nowrap text-slate-600 hover:text-indigo-600 transition flex items-center gap-2">
+                <i class="fa-solid fa-diagram-project"></i> 1. Struktur Sel Saraf
+            </button>
+            <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn px-5 py-3 text-sm font-medium whitespace-nowrap text-slate-600 hover:text-indigo-600 transition flex items-center gap-2">
+                <i class="fa-solid fa-eye"></i> 2. Jalur Impuls 5 Indra
+            </button>
+            <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn px-5 py-3 text-sm font-medium whitespace-nowrap text-slate-600 hover:text-indigo-600 transition flex items-center gap-2">
+                <i class="fa-solid fa-bolt"></i> 3. Gerak Sadar vs Refleks
+            </button>
+        </div>
+
+        <!-- TAB 1: SEL SARAF (NEURON) -->
+        <section id="tab1" class="tab-content block space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="border-b pb-4 mb-6">
+                    <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Bagian 1</span>
+                    <h2 class="text-xl font-bold text-slate-900 mt-2">Struktur dan Fungsi Sel Saraf (Neuron)</h2>
+                    <p class="text-slate-600 text-sm mt-1">
+                        Perhatikan diagram sel saraf di bawah ini. Isilah nomor rumpang (1–8) dengan nama struktur yang tepat serta lengkapilah tabel fungsinya!
+                    </p>
+                </div>
+
+                <!-- SVG Diagram Neuron -->
+                <div class="bg-slate-50 p-4 sm:p-6 rounded-xl border border-slate-200 mb-8 overflow-x-auto">
+                    <h3 class="text-center font-bold text-slate-700 mb-4">Diagram Sel Saraf (Neuron)</h3>
+                    <div class="min-w-[650px] flex justify-center py-2">
+                        <svg width="680" height="260" viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg" class="max-w-full">
+                            <defs>
+                                <linearGradient id="somaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fef08a" />
+                                    <stop offset="100%" stop-color="#fde047" />
+                                </linearGradient>
+                                <linearGradient id="axonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#93c5fd" />
+                                    <stop offset="100%" stop-color="#3b82f6" />
+                                </linearGradient>
+                                <linearGradient id="myelinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#fca5a5" />
+                                    <stop offset="100%" stop-color="#ef4444" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Dendrites (Branches) -->
+                            <path d="M 120 110 C 90 80, 60 70, 30 60 M 120 110 C 80 100, 50 110, 20 120 M 120 110 C 90 130, 60 160, 30 180 M 130 140 C 100 160, 70 190, 40 210 M 130 80 C 100 50, 70 30, 40 20" stroke="#ca8a04" stroke-width="4" stroke-linecap="round" fill="none"/>
+                            
+                            <!-- Soma (Badan Sel) -->
+                            <path d="M 110 80 C 150 50, 180 80, 180 110 C 190 130, 170 160, 140 160 C 110 160, 90 130, 110 80 Z" fill="url(#somaGrad)" stroke="#ca8a04" stroke-width="3"/>
+                            
+                            <!-- Nucleus -->
+                            <circle cx="140" cy="115" r="18" fill="#ea580c" stroke="#9a3412" stroke-width="2"/>
+                            <circle cx="140" cy="115" r="7" fill="#fff"/>
+
+                            <!-- Akson Inner Core -->
+                            <rect x="180" y="107" width="340" height="16" rx="8" fill="url(#axonGrad)" stroke="#1d4ed8" stroke-width="2"/>
+
+                            <!-- Myelin Sheaths (Selubung Mielin) -->
+                            <!-- Block 1 -->
+                            <rect x="200" y="90" width="60" height="50" rx="10" fill="url(#myelinGrad)" stroke="#b91c1c" stroke-width="2"/>
+                            <circle cx="230" cy="102" r="4" fill="#fff"/>
+                            <!-- Block 2 -->
+                            <rect x="280" y="90" width="60" height="50" rx="10" fill="url(#myelinGrad)" stroke="#b91c1c" stroke-width="2"/>
+                            <circle cx="310" cy="102" r="4" fill="#fff"/>
+                            <!-- Block 3 -->
+                            <rect x="360" y="90" width="60" height="50" rx="10" fill="url(#myelinGrad)" stroke="#b91c1c" stroke-width="2"/>
+                            <circle cx="390" cy="102" r="4" fill="#fff"/>
+                            <!-- Block 4 -->
+                            <rect x="440" y="90" width="60" height="50" rx="10" fill="url(#myelinGrad)" stroke="#b91c1c" stroke-width="2"/>
+                            <circle cx="470" cy="102" r="4" fill="#fff"/>
+
+                            <!-- Axon Terminals -->
+                            <path d="M 520 115 C 550 115, 570 90, 600 70 M 520 115 C 560 115, 580 115, 620 115 M 520 115 C 550 115, 570 140, 600 165" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" fill="none"/>
+                            <circle cx="600" cy="70" r="6" fill="#1e40af"/>
+                            <circle cx="620" cy="115" r="6" fill="#1e40af"/>
+                            <circle cx="600" cy="165" r="6" fill="#1e40af"/>
+
+                            <!-- Callout Lines & Number Badges -->
+                            <!-- 1. Dendrit -->
+                            <line x1="50" y1="40" x2="90" y2="20" stroke="#475569" stroke-width="1.5" stroke-dasharray="3,3"/>
+                            <rect x="90" y="5" width="28" height="24" rx="6" fill="#2563eb"/>
+                            <text x="104" y="21" fill="white" font-size="12" font-weight="bold" text-anchor="middle">1</text>
+
+                            <!-- 2. Badan Sel -->
+                            <line x1="130" y1="65" x2="160" y2="30" stroke="#475569" stroke-width="1.5" stroke-dasharray="3,3"/>
+                            <rect x="160" y="15" width="28" height="24" rx="6" fill="#2563eb"/>
+                            <text x="174" y="31" fill="white" font-size="12" font-weight="bold" text-anchor="middle">2</text>
+
+                            <!-- 3. Inti Sel (Nukleus) -->
+                            <line x1="140" y1="133" x2="140" y2="210" stroke="#475569" stroke-width="1.5" stroke-dasharray="3,3"/>
+                            <rect x="126" y="210" width="28" height="24" rx="6" fill="#2563eb"/>
+                            <text x="140" y="226" fill="white" font-size="12" font-weight="bold" text-anchor="middle">3</text>
+
+                            <!-- 4. Akson (Neurit) -->
+                            <line x1="350" y1="115" x2="350" y2="185" stroke="#475569" stroke-width="1.5" stroke-dasharray="3,3"/>
+                            <rect x="336" y="185" width="28" height="24" rx="6" fill="#2563eb"/>
+                            <text x="350" y="201" fill="white" font-size="12" font-weight="bold" text-anchor="middle">4</text>
+
+                            <!-- 5. Selubung Mielin -->
+                            <line x1="230" y1="90" x2="230" y2="40" stroke="#475569" stroke-width="1.5" stroke-dasharray="3,3"/>
+                            <rect x="216" y="20" width="28" height="24" rx="6" fill="#2563eb"/>
+                            <text x="230" y="36" fill="white" font-size="12" font-weight="bold" text-anchor="middle">5</text>
+
+                            <!-- 6. Sel Schwann -->
+                            <line x1="310" y1="98" x2="310" y2="40" stroke="#475569" stroke-width="1.5" stroke-dasharray="3,3"/>
+                            <rect x="296" y="20" width="28" height="24" rx="6" fill="#2563eb"/>
+                            <text x="310" y="36" fill="white" font-size="12" font-weight="bold" text-anchor="middle">6</text>
+
+                            <!-- 7. Nodus Ranvier -->
+                            <line x1="348" y1="115" x2="390" y2="40" stroke="#475569" stroke-width="1.5" stroke-dasharray="3,3"/>
+                            <rect x="376" y="20" width="28" height="24" rx="6" fill="#2563eb"/>
+                            <text x="390" y="36" fill="white" font-size="12" font-weight="bold" text-anchor="middle">7</text>
+
+                            <!-- 8. Akson Terminal / Sinapsis -->
+                            <line x1="610" y1="115" x2="610" y2="190" stroke="#475569" stroke-width="1.5" stroke-dasharray="3,3"/>
+                            <rect x="596" y="190" width="28" height="24" rx="6" fill="#2563eb"/>
+                            <text x="610" y="206" fill="white" font-size="12" font-weight="bold" text-anchor="middle">8</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Fill in the blanks Table for Neuron -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-slate-700 border-collapse">
+                        <thead class="text-xs text-slate-700 uppercase bg-slate-100 border-b">
+                            <tr>
+                                <th class="py-3 px-4 w-16 text-center">No</th>
+                                <th class="py-3 px-4 w-1/3">Nama Bagian Sel Saraf</th>
+                                <th class="py-3 px-4">Fungsi Utama Bagian Tersebut</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr>
+                                <td class="py-3 px-4 font-bold text-center text-indigo-600">1</td>
+                                <td class="py-3 px-4">
+                                    <input type="text" data-answer="dendrit" class="blank-input w-full p-2 rounded" placeholder="Ketik nama bagian...">
+                                </td>
+                                <td class="py-3 px-4">
+                                    Menerima impuls dari sel saraf lain atau reseptor dan meneruskannya ke <input type="text" data-answer="badan sel" class="blank-input w-36 p-1 rounded text-xs" placeholder="...">.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-bold text-center text-indigo-600">2</td>
+                                <td class="py-3 px-4">
+                                    <input type="text" data-answer="badan sel" class="blank-input w-full p-2 rounded" placeholder="Ketik nama bagian...">
+                                </td>
+                                <td class="py-3 px-4">
+                                    Memproses impuls saraf dan mengandung sitoplasma serta inti sel.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-bold text-center text-indigo-600">3</td>
+                                <td class="py-3 px-4">
+                                    <input type="text" data-answer="inti sel|nukleus" class="blank-input w-full p-2 rounded" placeholder="Ketik nama bagian...">
+                                </td>
+                                <td class="py-3 px-4">
+                                    Mengatur seluruh kegiatan aktivitas metabolisme dan kerja sel saraf.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-bold text-center text-indigo-600">4</td>
+                                <td class="py-3 px-4">
+                                    <input type="text" data-answer="akson|neurit" class="blank-input w-full p-2 rounded" placeholder="Ketik nama bagian...">
+                                </td>
+                                <td class="py-3 px-4">
+                                    Meneruskan/mengirimkan impuls dari badan sel menuju ke sel saraf lainnya atau efektor.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-bold text-center text-indigo-600">5</td>
+                                <td class="py-3 px-4">
+                                    <input type="text" data-answer="selubung mielin" class="blank-input w-full p-2 rounded" placeholder="Ketik nama bagian...">
+                                </td>
+                                <td class="py-3 px-4">
+                                    Pelindung akson dan memberi nutrisi serta mempercepat jalannya impuls.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-bold text-center text-indigo-600">6</td>
+                                <td class="py-3 px-4">
+                                    <input type="text" data-answer="sel schwann" class="blank-input w-full p-2 rounded" placeholder="Ketik nama bagian...">
+                                </td>
+                                <td class="py-3 px-4">
+                                    Sel pendukung yang membentuk/menghasilkan jaringan selubung mielin.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-bold text-center text-indigo-600">7</td>
+                                <td class="py-3 px-4">
+                                    <input type="text" data-answer="nodus ranvier" class="blank-input w-full p-2 rounded" placeholder="Ketik nama bagian...">
+                                </td>
+                                <td class="py-3 px-4">
+                                    Bagian akson yang tidak terbungkus mielin, berfungsi <input type="text" data-answer="mempercepat|loncatan" class="blank-input w-36 p-1 rounded text-xs" placeholder="..."> transmisi impuls secara meletup.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-bold text-center text-indigo-600">8</td>
+                                <td class="py-3 px-4">
+                                    <input type="text" data-answer="akson terminal|terminal akson|sinapsis" class="blank-input w-full p-2 rounded" placeholder="Ketik nama bagian...">
+                                </td>
+                                <td class="py-3 px-4">
+                                    Mengirimkan impuls saraf ke sel saraf berikutnya dengan bantuan zat kimia <input type="text" data-answer="neurotransmiter|neurotransmitter" class="blank-input w-40 p-1 rounded text-xs" placeholder="...">.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: MEKANISME JALANNYA IMPULS 5 INDRA -->
+        <section id="tab2" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="border-b pb-4 mb-6">
+                    <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Bagian 2</span>
+                    <h2 class="text-xl font-bold text-slate-900 mt-2">Mekanisme Jalannya Impuls Pada 5 Indra</h2>
+                    <p class="text-slate-600 text-sm mt-1">
+                        Isilah kotak-kotak rumpang pada urutan mekanisme jalannya impuls untuk masing-masing organ indra penerima rangsang!
+                    </p>
+                </div>
+
+                <div class="space-y-8">
+                    <!-- 1. Indra Penglihatan (Mata) -->
+                    <div class="p-5 rounded-xl bg-blue-50/50 border border-blue-200">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="fa-solid fa-eye text-blue-600 text-lg"></i>
+                            <h3 class="font-bold text-blue-900">A. Indra Penglihatan (Mata)</h3>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Rangsang Cahaya</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="kornea" class="blank-input px-3 py-1.5 rounded-lg w-28" placeholder="Bagian 1...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Aqueous Humor</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="pupil" class="blank-input px-3 py-1.5 rounded-lg w-28" placeholder="Bagian 2...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="lensa mata|lensa" class="blank-input px-3 py-1.5 rounded-lg w-28" placeholder="Bagian 3...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Vitreous Humor</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="retina" class="blank-input px-3 py-1.5 rounded-lg w-28" placeholder="Bagian 4...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Saraf Optik</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="otak" class="blank-input px-3 py-1.5 rounded-lg w-28" placeholder="Bagian 5...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-emerald-100 text-emerald-800 font-bold border border-emerald-300 rounded-lg shadow-sm">Kesan Melihat</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Indra Pendengaran (Telinga) -->
+                    <div class="p-5 rounded-xl bg-amber-50/50 border border-amber-200">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="fa-solid fa-ear-listen text-amber-600 text-lg"></i>
+                            <h3 class="font-bold text-amber-900">B. Indra Pendengaran (Telinga)</h3>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Getaran Suara</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="daun telinga" class="blank-input px-3 py-1.5 rounded-lg w-32" placeholder="Bagian 1...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Saluran Telinga</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="gendang telinga|membran timpani" class="blank-input px-3 py-1.5 rounded-lg w-32" placeholder="Bagian 2...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Tulang Pendengaran</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="koklea|rumah siput" class="blank-input px-3 py-1.5 rounded-lg w-32" placeholder="Bagian 3...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="saraf pendengaran|saraf auditori" class="blank-input px-3 py-1.5 rounded-lg w-36" placeholder="Bagian 4...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Otak</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-emerald-100 text-emerald-800 font-bold border border-emerald-300 rounded-lg shadow-sm">Kesan Mendengar</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Indra Penciuman (Hidung) -->
+                    <div class="p-5 rounded-xl bg-emerald-50/50 border border-emerald-200">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="fa-solid fa-box-tissue text-emerald-600 text-lg"></i>
+                            <h3 class="font-bold text-emerald-900">C. Indra Penciuman (Hidung)</h3>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Zat Kimia (Gas/Bau)</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="lubang hidung|rongga hidung" class="blank-input px-3 py-1.5 rounded-lg w-32" placeholder="Bagian 1...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Lendir Silia Olfaktori</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="sel reseptor olfaktori|reseptor olfaktori" class="blank-input px-3 py-1.5 rounded-lg w-32" placeholder="Bagian 2...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="saraf penciuman|saraf olfaktori" class="blank-input px-3 py-1.5 rounded-lg w-32" placeholder="Bagian 3...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Otak</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-emerald-100 text-emerald-800 font-bold border border-emerald-300 rounded-lg shadow-sm">Kesan Membau</span>
+                        </div>
+                    </div>
+
+                    <!-- 4. Indra Pengecap (Lidah) -->
+                    <div class="p-5 rounded-xl bg-purple-50/50 border border-purple-200">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="fa-solid fa-utensils text-purple-600 text-lg"></i>
+                            <h3 class="font-bold text-purple-900">D. Indra Pengecap (Lidah)</h3>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Zat Kimia Larut</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="papila" class="blank-input px-3 py-1.5 rounded-lg w-28" placeholder="Bagian 1...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="tunas pengecap|taste buds" class="blank-input px-3 py-1.5 rounded-lg w-32" placeholder="Bagian 2...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Saraf Pengecap</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="otak" class="blank-input px-3 py-1.5 rounded-lg w-28" placeholder="Bagian 3...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-emerald-100 text-emerald-800 font-bold border border-emerald-300 rounded-lg shadow-sm">Kesan Pengecap Rasa</span>
+                        </div>
+                    </div>
+
+                    <!-- 5. Indra Perasa / Raba (Kulit) -->
+                    <div class="p-5 rounded-xl bg-rose-50/50 border border-rose-200">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="fa-solid fa-hand text-rose-600 text-lg"></i>
+                            <h3 class="font-bold text-rose-900">E. Indra Perasa / Raba (Kulit)</h3>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Rangsang (Panas/Dingin/Tekanan/Nyeri)</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="reseptor kulit|reseptor" class="blank-input px-3 py-1.5 rounded-lg w-32" placeholder="Bagian 1...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <input type="text" data-answer="saraf sensori|sel saraf sensori" class="blank-input px-3 py-1.5 rounded-lg w-32" placeholder="Bagian 2...">
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-white font-medium border rounded-lg shadow-sm">Otak / Sumsum Tulang Belakang</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                            <span class="px-3 py-1.5 bg-emerald-100 text-emerald-800 font-bold border border-emerald-300 rounded-lg shadow-sm">Kesan Meraba/Perasa</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: GERAK SADAR DAN GERAK REFLEKS -->
+        <section id="tab3" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="border-b pb-4 mb-6">
+                    <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Bagian 3</span>
+                    <h2 class="text-xl font-bold text-slate-900 mt-2">Mekanisme Gerak Sadar dan Gerak Refleks</h2>
+                    <p class="text-slate-600 text-sm mt-1">
+                        Lengkapilah alur perbandingan mekanisme penghantaran impuls pada gerak sadar dan gerak refleks berikut ini!
+                    </p>
+                </div>
+
+                <!-- Comparison Flowcharts -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    
+                    <!-- Gerak Sadar -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-200">
+                            <i class="fa-solid fa-person-walking text-indigo-600 text-xl"></i>
+                            <h3 class="font-bold text-slate-800 text-lg">1. Gerak Sadar</h3>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-4">Gerakan yang disadari dan dikendalikan langsung oleh otak (contoh: menulis, berjalan, mengambil minum).</p>
+                        
+                        <div class="flex flex-col gap-3">
+                            <div class="p-2.5 bg-white border rounded-xl text-center text-sm font-semibold text-slate-700">Rangsangan (Impuls)</div>
+                            <div class="text-center text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+                            
+                            <div class="p-2.5 bg-white border rounded-xl text-center">
+                                <input type="text" data-answer="reseptor|indra" class="blank-input w-full p-1.5 text-sm rounded" placeholder="[1] Ketik jawaban...">
+                            </div>
+                            <div class="text-center text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+
+                            <div class="p-2.5 bg-white border rounded-xl text-center">
+                                <input type="text" data-answer="saraf sensori|neuron sensori" class="blank-input w-full p-1.5 text-sm rounded" placeholder="[2] Ketik jawaban...">
+                            </div>
+                            <div class="text-center text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+
+                            <div class="p-2.5 bg-indigo-600 text-white font-bold rounded-xl text-center text-sm shadow">
+                                OTAK (Pusat Kesadaran)
+                            </div>
+                            <div class="text-center text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+
+                            <div class="p-2.5 bg-white border rounded-xl text-center">
+                                <input type="text" data-answer="saraf motorik|neuron motorik" class="blank-input w-full p-1.5 text-sm rounded" placeholder="[3] Ketik jawaban...">
+                            </div>
+                            <div class="text-center text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+
+                            <div class="p-2.5 bg-white border rounded-xl text-center">
+                                <input type="text" data-answer="efektor|otot" class="blank-input w-full p-1.5 text-sm rounded" placeholder="[4] Ketik jawaban...">
+                            </div>
+                            <div class="text-center text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+
+                            <div class="p-2.5 bg-emerald-100 text-emerald-800 font-bold rounded-xl text-center text-sm border border-emerald-300">
+                                Tanggapan / Gerakan Sadar
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gerak Refleks -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-200">
+                            <i class="fa-solid fa-bolt-lightning text-amber-500 text-xl"></i>
+                            <h3 class="font-bold text-slate-800 text-lg">2. Gerak Refleks</h3>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-4">Gerakan cepat spontan tanpa melalui kesadaran otak untuk melindungi tubuh dari bahaya (contoh: terkejut terkena panas).</p>
+                        
+                        <div class="flex flex-col gap-3">
+                            <div class="p-2.5 bg-white border rounded-xl text-center text-sm font-semibold text-slate-700">Rangsangan Mendadak</div>
+                            <div class="text-center text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+                            
+                            <div class="p-2.5 bg-white border rounded-xl text-center">
+                                <input type="text" data-answer="reseptor|indra" class="blank-input w-full p-1.5 text-sm rounded" placeholder="[1] Ketik jawaban...">
+                            </div>
+                            <div class="text-center text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+
+                            <div class="p-2.5 bg-white border rounded-xl text-center">
+                                <input type="text" data-answer="saraf sensori|neuron sensori" class="blank-input w-full p-1.5 text-sm rounded" placeholder="[2] Ketik jawaban...">
+                            </div>
+                            <div class="text-center text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+
+                            <div class="p-2.5 bg-amber-500 text-white font-bold rounded-xl text-center text-sm shadow">
+                                SUMSUM TULANG BELAKANG
+                            </div>
+                            <div class="text-center text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+
+                            <div class="p-2.5 bg-white border rounded-xl text-center">
+                                <input type="text" data-answer="saraf motorik|neuron motorik" class="blank-input w-full p-1.5 text-sm rounded" placeholder="[3] Ketik jawaban...">
+                            </div>
+                            <div class="text-center text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+
+                            <div class="p-2.5 bg-white border rounded-xl text-center">
+                                <input type="text" data-answer="efektor|otot" class="blank-input w-full p-1.5 text-sm rounded" placeholder="[4] Ketik jawaban...">
+                            </div>
+                            <div class="text-center text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+
+                            <div class="p-2.5 bg-amber-100 text-amber-800 font-bold rounded-xl text-center text-sm border border-amber-300">
+                                Gerak Refleks Spontan
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Analysis Question -->
+                <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+                    <h4 class="font-bold text-indigo-900 text-sm mb-2"><i class="fa-solid fa-circle-info mr-1"></i> Pertanyaan Analisis Singkat:</h4>
+                    <p class="text-sm text-indigo-950 mb-3">
+                        Perbedaan utama antara jalur gerak sadar dan gerak refleks terletak pada pusat pengolahan impulsnya. Pada gerak sadar impuls diolah di 
+                        <input type="text" data-answer="otak" class="blank-input w-28 p-1 rounded text-xs" placeholder="...">, sedangkan pada gerak refleks jalur pintas impuls diolah di 
+                        <input type="text" data-answer="sumsum tulang belakang" class="blank-input w-48 p-1 rounded text-xs" placeholder="...">.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Kunci Jawaban Popup Modal -->
+    <div id="answerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="p-5 border-b flex justify-between items-center bg-indigo-900 text-white rounded-t-2xl">
+                <h3 class="font-bold text-lg"><i class="fa-solid fa-key text-yellow-300 mr-2"></i> Kunci Jawaban Resmi</h3>
+                <button onclick="toggleAnswerKey()" class="text-slate-300 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700">
+                <div class="border-b pb-3">
+                    <h4 class="font-bold text-indigo-700 mb-1">Bagian 1: Sel Saraf (Neuron)</h4>
+                    <ol class="list-decimal pl-5 space-y-0.5 text-xs sm:text-sm">
+                        <li>Dendrit</li>
+                        <li>Badan Sel</li>
+                        <li>Inti Sel / Nukleus</li>
+                        <li>Akson / Neurit</li>
+                        <li>Selubung Mielin</li>
+                        <li>Sel Schwann</li>
+                        <li>Nodus Ranvier</li>
+                        <li>Akson Terminal / Sinapsis</li>
+                    </ol>
+                </div>
+
+                <div class="border-b pb-3">
+                    <h4 class="font-bold text-indigo-700 mb-1">Bagian 2: Jalur Impuls 5 Indra</h4>
+                    <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+                        <li><strong>Mata:</strong> Cahaya &rarr; Kornea &rarr; Aqueous Humor &rarr; Pupil &rarr; Lensa Mata &rarr; Vitreous Humor &rarr; Retina &rarr; Saraf Optik &rarr; Otak</li>
+                        <li><strong>Telinga:</strong> Suara &rarr; Daun Telinga &rarr; Saluran Telinga &rarr; Gendang Telinga &rarr; Tulang Pendengaran &rarr; Rumah Siput (Koklea) &rarr; Saraf Pendengaran &rarr; Otak</li>
+                        <li><strong>Hidung:</strong> Bau &rarr; Rongga Hidung &rarr; Silia Olfaktori &rarr; Reseptor Olfaktori &rarr; Saraf Olfaktori &rarr; Otak</li>
+                        <li><strong>Lidah:</strong> Rasa &rarr; Papila &rarr; Tunas Pengecap &rarr; Saraf Pengecap &rarr; Otak</li>
+                        <li><strong>Kulit:</strong> Rangsang &rarr; Reseptor Kulit &rarr; Saraf Sensori &rarr; Otak / Sumsum Tulang Belakang</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-indigo-700 mb-1">Bagian 3: Gerak Sadar vs Gerak Refleks</h4>
+                    <p class="text-xs sm:text-sm"><strong>Gerak Sadar:</strong> Impuls &rarr; Reseptor &rarr; Saraf Sensori &rarr; <strong>OTAK</strong> &rarr; Saraf Motorik &rarr; Efektor (Otot)</p>
+                    <p class="text-xs sm:text-sm mt-1"><strong>Gerak Refleks:</strong> Impuls &rarr; Reseptor &rarr; Saraf Sensori &rarr; <strong>SUMSUM TULANG BELAKANG</strong> &rarr; Saraf Motorik &rarr; Efektor (Otot)</p>
+                </div>
+            </div>
+            <div class="p-4 border-t bg-slate-50 flex justify-end rounded-b-2xl">
+                <button onclick="toggleAnswerKey()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2 rounded-xl text-sm transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-4 text-xs">
+        <p>Aplikasi Kuis Interaktif IPA SMP Kelas IX &copy; Kurikulum Merdeka / K13 - Sistem Koordinasi & Saraf</p>
+    </footer>
+
+    <!-- JavaScript Engine -->
+    <script>
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('block'));
+
+            // Deactivate all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            // Show current tab & activate button
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId).classList.add('block');
+            document.getElementById('btn-' + tabId).classList.add('active');
+        }
+
+        function checkAllAnswers() {
+            const inputs = document.querySelectorAll('.blank-input');
+            let correctCount = 0;
+            let totalInputs = inputs.length;
+
+            inputs.forEach(input => {
+                const userVal = input.value.trim().toLowerCase();
+                const allowedAnswers = input.getAttribute('data-answer').toLowerCase().split('|');
+
+                if (userVal === '') {
+                    input.classList.remove('correct', 'incorrect');
+                } else {
+                    const isCorrect = allowedAnswers.some(ans => userVal.includes(ans.trim()));
+                    if (isCorrect) {
+                        input.classList.add('correct');
+                        input.classList.remove('incorrect');
+                        correctCount++;
+                    } else {
+                        input.classList.add('incorrect');
+                        input.classList.remove('correct');
+                    }
+                }
+            });
+
+            // Calculate Score Percentage
+            const scorePercent = Math.round((correctCount / totalInputs) * 100);
+
+            // Display Score Banner
+            const scoreBanner = document.getElementById('scoreBanner');
+            const scoreBadge = document.getElementById('scoreBadge');
+            const scoreTitle = document.getElementById('scoreTitle');
+            const scoreDesc = document.getElementById('scoreDesc');
+
+            scoreBanner.classList.remove('hidden');
+            scoreBadge.innerText = scorePercent;
+
+            if (scorePercent >= 85) {
+                scoreBadge.className = "w-16 h-16 rounded-full flex items-center justify-center text-2xl font-extrabold text-white bg-emerald-600 shadow";
+                scoreTitle.innerText = "Luar Biasa! (Sangat Baik)";
+                scoreDesc.innerText = `Kamu berhasil menjawab ${correctCount} dari ${totalInputs} isian dengan benar. Pemahaman materimu sangat baik!`;
+            } else if (scorePercent >= 60) {
+                scoreBadge.className = "w-16 h-16 rounded-full flex items-center justify-center text-2xl font-extrabold text-white bg-amber-500 shadow";
+                scoreTitle.innerText = "Bagus! (Cukup Baik)";
+                scoreDesc.innerText = `Kamu menjawab ${correctCount} dari ${totalInputs} isian. Periksa kembali bagian yang berwarna merah!`;
+            } else {
+                scoreBadge.className = "w-16 h-16 rounded-full flex items-center justify-center text-2xl font-extrabold text-white bg-rose-600 shadow";
+                scoreTitle.innerText = "Perlu Belajar Lagi";
+                scoreDesc.innerText = `Kamu menjawab ${correctCount} dari ${totalInputs} isian. Jangan berkecil hati, pelajari lagi materi lalu coba kembali!`;
+            }
+
+            // Scroll to top score banner
+            scoreBanner.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            if (confirm("Apakah kamu yakin ingin mengosongkan semua jawaban?")) {
+                const inputs = document.querySelectorAll('.blank-input');
+                inputs.forEach(input => {
+                    input.value = '';
+                    input.classList.remove('correct', 'incorrect');
+                });
+                document.getElementById('scoreBanner').classList.add('hidden');
+            }
+        }
+
+        function toggleAnswerKey() {
+            const modal = document.getElementById('answerModal');
+            modal.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
